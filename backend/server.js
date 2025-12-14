@@ -5,13 +5,13 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// "Base de datos" simulada en memoria
+// "Base de datos" simulada en memoria (dejarla o borrarla porque luego meteremos mas cosas)
 let pacientes = [
   { id: 1, nombre: 'Paciente demo', dni: '00000000A' }
 ];
 let ultimoIdPaciente = 1;
 
-// Endpoint de prueba
+// Endpoint de prueba (borrar si eso...)
 app.get('/api/ping', (req, res) => {
   res.json({ mensaje: 'Backend vivo y funcionando (sin MySQL de momento)' });
 });
@@ -65,7 +65,7 @@ app.delete('/api/pacientes/:id', (req, res) => {
   res.json(borrado);
 });
 
-// Reglas de tu panel: índices 0–10 (células 1–11)
+// Reglas del **** panel: índices 0–10 (células 1–11)
 const reglasBackend = {
   "Anti-D":  [0,1,2,3,10],
   "Anti-C":  [0,1,4,10],
@@ -98,7 +98,7 @@ app.post('/api/identificar', (req, res) => {
     return res.status(400).json({ error: 'Falta el panel en la petición' });
   }
 
-  // Convertimos a patrón 0/1 igual que en tu frontend
+  // Convertimos a patrón 0/1 igual que en el frontend
   const patronObs = [];
   for (let i = 1; i <= 11; i++) {
     const clave = "c" + i;
