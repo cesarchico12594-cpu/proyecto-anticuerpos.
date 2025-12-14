@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Panel y Resultados Dinámicos Mejorado</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; background: #e6f0fa; color: #222; }
+  h1 { color: #2c3e50; text-align: center; margin-bottom: 20px; }
+  #searchBox { width: 300px; padding: 8px; font-size: 16px; margin-bottom: 20px; display: block; margin-left: auto; margin-right: auto; }
+  .result-table { width: 100%; max-width: 900px; margin: 0 auto; border-collapse: collapse; background: white; box-shadow: 0 0 8px rgba(0,0,0,0.15); border-radius: 8px; overflow: hidden; }
+  th, td { padding: 12px 18px; text-align: center; border-bottom: 1px solid #ccc; }
+  th { background-color: #2c3e50; color: white; font-weight: 600; }
+  tr:hover { background-color: #f0f7ff; }
+  .status-normal { background-color: #a9d18e; color: #226622; font-weight: bold; border-radius: 10px; padding: 4px 10px; display: inline-block; }
+  .status-warning { background-color: #ffeb9c; color: #806200; font-weight: bold; border-radius: 10px; padding: 4px 10px; display: inline-block; }
+  .status-critical { background-color: #f4b084; color: #7a341e; font-weight: bold; border-radius: 10px; padding: 4px 10px; display: inline-block; }
+  #noResult { color: #cc3333; font-weight: bold; text-align: center; margin-top: 20px; }
+  .extra-info {
+    max-width: 900px;
+    margin: 10px auto 40px;
+    background: #dbefff;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    color: #10375c;
+    font-size: 1.1em;
+    text-align: center;
+  }
+  .label {
+    color: #224a72;
+  }
+</style>
+</head>
+<body>
+<h1>Buscar Resultados del Panel</h1>
+<input type="text" id="searchBox" placeholder="Escriba nombre y apellidos" oninput="filtrarPaciente()" />
+
+<div id="resultSection">
+  <table class="result-table" id="resultTable" style="display:none;">
+    <thead>
+      <tr>
+        <th>Célula 1</th><th>Célula 2</th><th>Célula 3</th><th>Célula 4</th><th>Célula 5</th>
+        <th>Célula 6</th><th>Célula 7</th><th>Célula 8</th><th>Célula 9</th><th>Célula 10</th><th>Célula 11</th>
+      </tr>
+    </thead>
+    <tbody id="resultBody">
+    </tbody>
+  </table>
+  <div id="extraInfo" class="extra-info" style="display:none;"></div>
+  <div id="noResult" style="display:none;">No se encontró paciente con ese nombre.</div>
+</div>
+
+<script>
+const pacientes = {
+  "rebeca barrero castillo": {
+    celulas: ["Negativo", "Positivo", "Negativo", "Negativo", "Positivo", "Negativo", "Negativo", "Positivo", "Negativo", "Negativo", "Positivo"],
+    grupo: "A+",
+    anticuerpos: "Anti-D, Anti-K"
+  },
+  "daniel galan camison": {
+    celulas: ["Negativo", "Negativo", "Negativo", "Positivo", "Negativo", "Negativo", "Positivo", "Negativo", "Negativo", "Positivo", "Negativo"],
+    grupo: "B-",
+    anticuerpos: "Anti-E"
+  },
+  "patricia osorio ramirez": {
+    celulas: ["Positivo", "Negativo", "Positivo", "Negativo", "Positivo", "Negativo", "Negativo", "Negativo", "Positivo", "Negativo", "Negativo"],
+    grupo: "O+",
+    anticuerpos: "Anti-c, Anti-Fya"
+  },
+  "paul such": {
+    celulas: ["Negativo", "Negativo", "Negativo", "Negativo", "Negativo", "Positivo", "Negativo", "Positivo", "Negativo", "Negativo", "Positivo"],
+    grupo: "AB-",
+    anticuerpos: "Anti-Jka"
+  }
+};
+
+function filtrarPaciente() {
+  const input = document.getElementById("searchBox").value.toLowerCase().trim();
+  const table = document.getElementById("resultTable");
+  const tbody = document.getElementById("resultBody");
+  const noResult = document.getElementById("noResult");
+  const extraInfo = document.getElementById("extraInfo");
+
+  if(input === "") {
+    table.style.display = "none";
+    noResult.style.display = "none";
+    extraInfo.style.display = "none";
+    tbody.innerHTML = "";
+    extraInfo.innerHTML = "";
+    return;
+  }
+
+  if(pacientes[input]) {
+    noResult.style.display = "none";
+    tbody.innerHTML = "";
+    extraInfo.innerHTML = "";
+
+    const fila = pacientes[input].celulas.map(valor => {
+      let clase = "status-normal";
+      if(valor === "Positivo") clase = "status-critical";
+      else clase = "status-normal";
+      return `<td><span class="${clase}">${valor}</span></td>`;
+    }).join("");
+    tbody.innerHTML = `<tr>${fila}</tr>`;
+    table.style.display = "table";
+
+    extraInfo.style.display = "block";
+    extraInfo.innerHTML = `<span class="label">Grupo sanguíneo:</span> ${pacientes[input].grupo} &nbsp;&nbsp; | &nbsp;&nbsp; <span class="label">Anticuerpos:</span> ${pacientes[input].anticuerpos}`;
+  } else {
+    table.style.display = "none";
+    tbody.innerHTML = "";
+    extraInfo.style.display = "none";
+    extraInfo.innerHTML = "";
+    noResult.style.display = "block";
+  }
+}
+</script>
+
+</body>
+</html>
+
+

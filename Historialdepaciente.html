@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Historial de Paciente - Búsqueda</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; background: #f0f8ff; }
+  h1 { color: #005a87; }
+  #searchBox { margin-bottom: 20px; padding: 8px; width: 300px; font-size: 16px; }
+  .paciente { border: 1px solid #ccc; background: #fff; padding: 15px; margin-bottom: 20px; border-radius: 8px; display: none; }
+  .seccion { margin-top: 10px; }
+  .titulo-seccion { font-weight: bold; color: #333; margin-bottom: 5px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 6px; border-bottom: 1px solid #ddd; }
+</style>
+</head>
+<body>
+
+<h1>Buscar Historial de Paciente</h1>
+<input type="text" id="searchBox" placeholder="Escriba nombre y apellidos" oninput="filtrarPacientes()" />
+
+<div id="pacientesContainer">
+
+  <div class="paciente" data-nombre="Rebeca Barrero Castillo">
+    <h2>Rebeca Barrero Castillo</h2>
+    <div class="seccion">
+      <div class="titulo-seccion">Datos Personales</div>
+      <table>
+        <tr><th>Edad</th><td>34 años</td></tr>
+        <tr><th>Dirección</th><td>Calle Mayor 45, Madrid</td></tr>
+        <tr><th>Teléfono</th><td>600123456</td></tr>
+      </table>
+    </div>
+    <div class="seccion">
+      <div class="titulo-seccion">Datos Clínicos</div>
+      <table>
+        <tr><th>Grupo Sanguíneo</th><td>A+</td></tr>
+        <tr><th>Anticuerpos Presentes</th><td>Anti-D, Anti-K</td></tr>
+        <tr><th>Alergias</th><td>Ninguna conocida</td></tr>
+      </table>
+    </div>
+    <div class="seccion">
+      <div class="titulo-seccion">Resultados</div>
+      <table>
+        <tr><th>Última transfusión</th><td>2024-11-15</td></tr>
+        <tr><th>Estado</th><td>Estable</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="paciente" data-nombre="Daniel Galan Camison">
+    <h2>Daniel Galan Camison</h2>
+    <div class="seccion">
+      <div class="titulo-seccion">Datos Personales</div>
+      <table>
+        <tr><th>Edad</th><td>42 años</td></tr>
+        <tr><th>Dirección</th><td>Avenida Libertad 78, Barcelona</td></tr>
+        <tr><th>Teléfono</th><td>612345678</td></tr>
+      </table>
+    </div>
+    <div class="seccion">
+      <div class="titulo-seccion">Datos Clínicos</div>
+      <table>
+        <tr><th>Grupo Sanguíneo</th><td>B-</td></tr>
+        <tr><th>Anticuerpos Presentes</th><td>Anti-E</td></tr>
+        <tr><th>Alergias</th><td>Penicilina</td></tr>
+      </table>
+    </div>
+    <div class="seccion">
+      <div class="titulo-seccion">Resultados</div>
+      <table>
+        <tr><th>Última transfusión</th><td>2025-02-10</td></tr>
+        <tr><th>Estado</th><td>En seguimiento</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="paciente" data-nombre="Patricia Osorio Ramirez">
+    <h2>Patricia Osorio Ramirez</h2>
+    <div class="seccion">
+      <div class="titulo-seccion">Datos Personales</div>
+      <table>
+        <tr><th>Edad</th><td>29 años</td></tr>
+        <tr><th>Dirección</th><td>Calle Luna 12, Valencia</td></tr>
+        <tr><th>Teléfono</th><td>622334455</td></tr>
+      </table>
+    </div>
+    <div class="seccion">
+      <div class="titulo-seccion">Datos Clínicos</div>
+      <table>
+        <tr><th>Grupo Sanguíneo</th><td>O+</td></tr>
+        <tr><th>Anticuerpos Presentes</th><td>Anti-c, Anti-Fya</td></tr>
+        <tr><th>Alergias</th><td>Mariscos</td></tr>
+      </table>
+    </div>
+    <div class="seccion">
+      <div class="titulo-seccion">Resultados</div>
+      <table>
+        <tr><th>Última transfusión</th><td>2025-06-20</td></tr>
+        <tr><th>Estado</th><td>Mejorando</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="paciente" data-nombre="Paul Such">
+    <h2>Paul Such</h2>
+    <div class="seccion">
+      <div class="titulo-seccion">Datos Personales</div>
+      <table>
+        <tr><th>Edad</th><td>51 años</td></tr>
+        <tr><th>Dirección</th><td>Avenida Sol 9, Sevilla</td></tr>
+        <tr><th>Teléfono</th><td>611223344</td></tr>
+      </table>
+    </div>
+    <div class="seccion">
+      <div class="titulo-seccion">Datos Clínicos</div>
+      <table>
+        <tr><th>Grupo Sanguíneo</th><td>AB-</td></tr>
+        <tr><th>Anticuerpos Presentes</th><td>Anti-Jka</td></tr>
+        <tr><th>Alergias</th><td>Automedicación</td></tr>
+      </table>
+    </div>
+    <div class="seccion">
+      <div class="titulo-seccion">Resultados</div>
+      <table>
+        <tr><th>Última transfusión</th><td>2025-09-05</td></tr>
+        <tr><th>Estado</th><td>Crítico</td></tr>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function filtrarPacientes() {
+  let input = document.getElementById("searchBox").value.toLowerCase();
+  let pacientes = document.getElementsByClassName("paciente");
+
+  for (let i = 0; i < pacientes.length; i++) {
+    let nombre = pacientes[i].getAttribute('data-nombre').toLowerCase();
+    if (nombre.includes(input) && input.trim() !== "") {
+      pacientes[i].style.display = "block";
+    } else {
+      pacientes[i].style.display = "none";
+    }
+  }
+}
+</script>
+
+</body>
+</html>
+
+

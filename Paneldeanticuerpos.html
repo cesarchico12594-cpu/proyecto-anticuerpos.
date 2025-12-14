@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Identificación de Anticuerpos</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background:#f0f8ff; color:#222; }
+  .header { background:#2962ff; color:white; padding:18px 40px; font-size:1.6em; }
+  .content { max-width: 1000px; margin: 20px auto 40px; padding: 0 20px; }
+  .title { margin-top:20px; margin-bottom:10px; color:#1f2933; }
+  .subtitle { margin-bottom:20px; color:#4b5563; }
+  .panel-table { width:100%; border-collapse:collapse; background:white; box-shadow:0 0 8px rgba(0,0,0,0.1); border-radius:8px; overflow:hidden; }
+  th, td { padding:10px; text-align:center; border-bottom:1px solid #e5e7eb; }
+  th { background:#2962ff; color:white; font-weight:600; }
+  tr:last-child td { border-bottom:none; }
+  select { padding:6px 8px; border-radius:4px; border:1px solid #d1d5db; font-size:0.9em; }
+  .controls { margin-top:20px; display:flex; gap:10px; align-items:center; }
+  .btn { background:#2962ff; color:white; border:none; padding:10px 18px; border-radius:6px; cursor:pointer; font-weight:500; }
+  .btn:hover { background:#1e40af; }
+  .btn-secondary { background:#6b7280; }
+  .btn-secondary:hover { background:#4b5563; }
+  .result-box { margin-top:20px; padding:14px 18px; border-radius:8px; font-weight:bold; white-space:pre-line; display:none; }
+  .result-ok { background:#d1fae5; color:#065f46; }
+  .result-warn { background:#fef3c7; color:#92400e; }
+  .result-error { background:#fee2e2; color:#991b1b; }
+  .btn-back {
+    position: fixed;
+    top: 90px;
+    left: 20px;
+    background:#2962ff;
+    color:white;
+    padding:7px 12px;
+    font-size: 0.85em;
+    border-radius:5px;
+    text-decoration:none;
+    font-weight:500;
+    z-index:999;
+  }
+  .btn-back:hover { background:#1e40af; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  Identificación de Anticuerpos | Laboratorio Clínico
+</div>
+
+<a href="file:///Users/cesarcaballerotorres/Desktop/Documentos%20César/PRUEBAS/Pruebas.html" class="btn-back">← Volver al inicio</a>
+
+<div class="content">
+  <h2 class="title">Identificación de anticuerpos a partir del panel</h2>
+  <p class="subtitle">
+    Marca el resultado de cada célula (Positivo/Negativo). Pulsa “Analizar patrón” para obtener
+    posibles anticuerpos únicos o mezclas de dos anticuerpos (D, C, E, c, e, Fya, Fyb, Jka, Jkb).
+  </p>
+
+  <table class="panel-table">
+    <thead>
+      <tr>
+        <th>Célula 1</th><th>Célula 2</th><th>Célula 3</th><th>Célula 4</th><th>Célula 5</th>
+        <th>Célula 6</th><th>Célula 7</th><th>Célula 8</th><th>Célula 9</th><th>Célula 10</th><th>Célula 11</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><select id="c0"><option>Negativo</option><option>Positivo</option></select></td>
+        <td><select id="c1"><option>Negativo</option><option>Positivo</option></select></td>
+        <td><select id="c2"><option>Negativo</option><option>Positivo</option></select></td>
+        <td><select id="c3"><option>Negativo</option><option>Positivo</option></select></td>
+        <td><select id="c4"><option>Negativo</option><option>Positivo</option></select></td>
+        <td><select id="c5"><option>Negativo</option><option>Positivo</option></select></td>
+        <td><select id="c6"><option>Negativo</option><option>Positivo</option></select></td>
+        <td><select id="c7"><option>Negativo</option><option>Positivo</option></select></td>
+        <td><select id="c8"><option>Negativo</option><option>Positivo</option></select></td>
+        <td><select id="c9"><option>Negativo</option><option>Positivo</option></select></td>
+        <td><select id="c10"><option>Negativo</option><option>Positivo</option></select></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="controls">
+    <button class="btn" onclick="analizarPatron()">Analizar patrón</button>
+    <button class="btn btn-secondary" onclick="resetear()">Limpiar</button>
+  </div>
+
+  <div id="resultado" class="result-box"></div>
+</div>
+
+<script>
+function obtenerPatronTexto() {
+  const panel = {};
+  for (let i = 0; i < 11; i++) {
+    const val = document.getElementById("c"+i).value; // "Positivo" o "Negativo"
+    const clave = "c" + (i + 1); // c1, c2, ..., c11
+    panel[clave] = val;
+  }
+  return panel;
+}
+
+async function analizarPatron() {
+  const resultadoDiv = document.getElementById("resultado");
+  resultadoDiv.style.display = "none";
+  resultadoDiv.textContent = "";
+
+  
+  const panel = obtenerPatronTexto();
+
+  try {
+    const respuesta = await fetch("http://localhost:3000/api/identificar", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ panel })
+    });
+
+    if (!respuesta.ok) {
+      throw new Error("Error HTTP " + respuesta.status);
+    }
+
+    const datos = await respuesta.json();
+    
+
+    let mensaje = "";
+
+    if (Array.isArray(datos.anticuerpos_exactos) && datos.anticuerpos_exactos.length > 0) {
+      resultadoDiv.className = "result-box result-ok";
+      mensaje += "Anticuerpos exactos: " + datos.anticuerpos_exactos.join(", ") + ".\n";
+    } else if (Array.isArray(datos.anticuerpos_probables) && datos.anticuerpos_probables.length > 0) {
+      resultadoDiv.className = "result-box result-warn";
+      mensaje += "Anticuerpos probables: " +
+        datos.anticuerpos_probables.map(a => a.nombre || a).join(", ") + ".\n";
+    } else {
+      resultadoDiv.className = "result-box result-warn";
+    }
+
+    if (datos.comentario) {
+      mensaje += datos.comentario;
+    }
+
+    if (!mensaje) {
+      mensaje = "No se ha podido interpretar el patrón en esta versión mínima.";
+    }
+
+    resultadoDiv.style.display = "block";
+    resultadoDiv.textContent = mensaje;
+
+  } catch (err) {
+    console.error(err);
+    resultadoDiv.className = "result-box result-error";
+    resultadoDiv.style.display = "block";
+    resultadoDiv.textContent =
+      "Se ha producido un error al contactar con el servidor de identificación.";
+  }
+}
+
+function resetear() {
+  for (let i = 0; i < 11; i++) {
+    document.getElementById("c"+i).value = "Negativo";
+  }
+  const resultadoDiv = document.getElementById("resultado");
+  resultadoDiv.style.display = "none";
+  resultadoDiv.textContent = "";
+}
+</script>
+
+
+
+</body>
+</html>

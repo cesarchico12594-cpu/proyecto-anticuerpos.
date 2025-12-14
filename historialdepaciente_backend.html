@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Historial de Pacientes</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background:#f0f8ff; color:#222; }
+    .header { background:#2962ff; color:white; padding:18px 40px; font-size:1.6em; }
+    .content { max-width: 900px; margin: 20px auto 40px; padding: 0 20px; }
+    .title { margin-top:20px; margin-bottom:10px; color:#1f2933; }
+    .subtitle { margin-bottom:20px; color:#4b5563; }
+    .search-bar { margin-bottom:20px; display:flex; gap:10px; }
+    .search-bar input { flex:1; padding:8px; border-radius:4px; border:1px solid #d1d5db; }
+    .btn { background:#2962ff; color:white; border:none; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:500; }
+    .btn:hover { background:#1e40af; }
+    table { width:100%; border-collapse:collapse; background:white; box-shadow:0 0 8px rgba(0,0,0,0.1); }
+    th, td { padding:8px; border-bottom:1px solid #e5e7eb; text-align:left; }
+    th { background:#e5e7eb; }
+    tr:last-child td { border-bottom:none; }
+    .btn-back {
+      position: fixed;
+      top: 90px;
+      left: 20px;
+      background:#2962ff;
+      color:white;
+      padding:7px 12px;
+      font-size: 0.85em;
+      border-radius:5px;
+      text-decoration:none;
+      font-weight:500;
+      z-index:999;
+    }
+    .btn-back:hover { background:#1e40af; }
+    .no-results { margin-top:10px; color:#92400e; }
+
+    /* Estilos sencillos para el formulario */
+    .form-row {
+      display:flex;
+      gap:10px;
+      margin-bottom:10px;
+      flex-wrap:wrap;
+    }
+    .form-row input {
+      padding:8px;
+      border-radius:4px;
+      border:1px solid #d1d5db;
+      flex:1;
+      min-width:150px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  Historial de Pacientes | Laboratorio Clínico
+</div>
+
+<a href="Pruebas.html" class="btn-back">← Volver al inicio</a>
+
+<div class="content">
+  <h2 class="title">Historial de pacientes</h2>
+  <p class="subtitle">
+    Desde esta pantalla se pueden consultar y registrar pacientes nuevos en el sistema.
+  </p>
+
+  <!-- FORMULARIO NUEVO PACIENTE -->
+  <h3>Nuevo paciente</h3>
+  <form id="formPaciente" onsubmit="crearPaciente(event)">
+    <div class="form-row">
+      <input type="text" id="nombre" placeholder="Nombre del paciente" required />
+      <input type="text" id="dni" placeholder="DNI" required />
+      <button class="btn" type="submit">Guardar paciente</button>
+    </div>
+  </form>
+
+  <hr style="margin:20px 0;">
+
+  <p class="subtitle">
+    Introduzca nombre o DNI para filtrar los pacientes registrados.
+  </p>
+
+  <div class="search-bar">
+    <input type="text" id="filtro" placeholder="Filtrar por nombre o DNI..." />
+    <button class="btn" onclick="cargarPacientes()">Buscar</button>
+  </div>
+
+  <table id="tablaPacientes">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>DNI</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Filas generadas por JavaScript -->
+    </tbody>
+  </table>
+
+  <div id="mensaje" class="no-results"></div>
+</div>
+
+<script>
+async function cargarPacientes() {
+  const filtro = document.getElementById('filtro').value.toLowerCase();
+  const mensaje = document.getElementById('mensaje');
+  const tbody = document.querySelector('#tablaPacientes tbody');
+
+  mensaje.textContent = '';
+  tbody.innerHTML = '<tr><td colspan="3">Cargando...</td></tr>';
+
+  try {
+    const resp = await fetch('http://localhost:3000/api/pacientes');
+    if (!resp.ok) throw new Error('Error HTTP ' + resp.status);
+    const datos = await resp.json(); // [{id, nombre, dni}, ...]
+
+    const filtrados = datos.filter(p =>
+      p.nombre.toLowerCase().includes(filtro) ||
+      p.dni.toLowerCase().includes(filtro)
+    );
+
+    if (filtrados.length === 0) {
+      tbody.innerHTML = '';
+      mensaje.textContent = 'No se han encontrado pacientes con ese filtro.';
+      return;
+    }
+
+    tbody.innerHTML = '';
+    filtrados.forEach(p => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${p.id}</td>
+        <td>${p.nombre}</td>
+        <td>${p.dni}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (err) {
+    console.error(err);
+    tbody.innerHTML = '';
+    mensaje.textContent = 'Se ha producido un error al obtener los pacientes.';
+  }
+}
+
+// NUEVA FUNCIÓN: crear paciente con POST
+async function crearPaciente(event) {
+  event.preventDefault();
+
+  const nombreInput = document.getElementById('nombre');
+  const dniInput = document.getElementById('dni');
+
+  const nuevo = {
+    nombre: nombreInput.value,
+    dni: dniInput.value
+  };
+
+  try {
+    const resp = await fetch('http://localhost:3000/api/pacientes', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(nuevo)
+    }); // Enviar JSON por POST [web:42][web:51][web:55]
+
+    if (!resp.ok) throw new Error('Error HTTP ' + resp.status);
+
+    // Limpiar formulario
+    nombreInput.value = '';
+    dniInput.value = '';
+
+    // Recargar la tabla
+    cargarPacientes();
+  } catch (err) {
+    console.error(err);
+    alert('Error al crear el paciente');
+  }
+}
+
+// Cargar pacientes automáticamente al abrir la página
+cargarPacientes();
+</script>
+
+</body>
+</html>
+
+
