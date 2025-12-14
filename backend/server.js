@@ -5,7 +5,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// "Base de datos" simulada en memoria (dejarla o borrarla porque luego meteremos mas cosas)
+// "Base de datos" simulada en memoria (dejarla o borrarla porque luego meteremos mas cosasss)
 let pacientes = [
   { id: 1, nombre: 'Paciente demo', dni: '00000000A' }
 ];
